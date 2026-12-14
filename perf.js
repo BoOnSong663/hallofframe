@@ -1,9 +1,10 @@
-/* BBS888 Hall of Fame - perf.js
-   แทนที่: บล็อก "เอียงการ์ด+สปอตไลต์" และบล็อก "ประกายไฟ/คอนเฟตติ" ใน index.html เดิม */
+/* BBS888 Hall of Fame - perf.js (ฉบับรวม รอบ 1-3)
+   ต้องวางหลังสคริปต์หลัก: ... init(); </script><script src="perf.js"></script></body> */
 (function () {
   const H = document.documentElement, g = id => document.getElementById(id);
   const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const touch = matchMedia('(hover:none)').matches;
+  const inGate = () => document.body.classList.contains('gate');
 
   // ---------- เอียงการ์ด + โฮโลแกรม + สปอตไลต์ (throttle ด้วย rAF) ----------
   const spot = document.querySelector('.spot');
@@ -30,7 +31,7 @@
     }
   }, true);
 
-  // ---------- อนุภาคทอง/คอนเฟตติ: สไปรท์เรืองแสงวาดล่วงหน้า แทน shadowBlur ----------
+  // ---------- อนุภาคทอง/คอนเฟตติ: สไปรท์เรืองแสงแทน shadowBlur ----------
   if (!rm) {
     const SP = document.createElement('canvas'); SP.width = SP.height = 32;
     (function () {
@@ -79,7 +80,7 @@
       new IntersectionObserver(es => { stageVis = es[0].isIntersecting; }).observe(g('stage'));
     }
     (function loop() {
-      if (!document.hidden) { a(); if (!g('stage').hidden && stageVis) b(); }
+      if (!document.hidden && !inGate()) { a(); if (!g('stage').hidden && stageVis) b(); }
       requestAnimationFrame(loop);
     })();
   }
@@ -89,6 +90,22 @@
     const s = g('seats');
     new IntersectionObserver(es => s.classList.toggle('off', !es[0].isIntersecting)).observe(s);
   }
+
+  // ---------- เสียงปรบมือตอนเข้าหอ: ลดจำนวน node จาก 230 เหลือ 70 (ไม่ต้องแก้ index.html) ----------
+  try {
+    if (typeof SFX !== 'undefined' && SFX.hall) {
+      SFX.hall = function () {
+        if (!AC_ || mute) return; const t = AC_.currentTime;
+        [0, .25, .5].forEach(d => { nz(t + d, 'lowpass', 120, 1, .7, .01, .5); tone(t + d, 70, .25, .005, .4, 'sine', 40); });
+        const b = t + 1.05; tone(b, 1318, .06, .003, 1.6); tone(b, 1976, .03, .003, 1.2); tone(b, 3520, .015, .003, .8);
+        const p = t + 1.1; nz(p, 'bandpass', 2500, .4, .06, 1.2, 4.5);
+        for (let i = 0; i < 70; i++) {
+          const u = p + 5 * Math.pow(Math.random(), .8);
+          nz(u, 'bandpass', 1200 + Math.random() * 2500, 1.2, .12 * (1 - (u - p) / 6), .001, .04 + Math.random() * .04);
+        }
+      };
+    }
+  } catch (e) {}
 
   // ---------- ตาข่ายนิรภัย: fps ต่ำต่อเนื่อง -> เปิดโหมดประหยัดอัตโนมัติ ----------
   setTimeout(function () {
@@ -104,5 +121,5 @@
       }
       requestAnimationFrame(chk);
     })(performance.now());
-  }, 6000); // รอให้ประตู/แอนิเมชันเข้าเสร็จก่อนค่อยวัด
+  }, 6000);
 })();
