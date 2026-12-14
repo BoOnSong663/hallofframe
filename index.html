@@ -197,6 +197,7 @@ body.gate .hall{opacity:0;transform:scale(1.07)}.in .hall{opacity:1!important;tr
 .seats::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 50% 0,rgba(255,190,100,.2),transparent);mix-blend-mode:screen}
 </style><script>try{sessionStorage.getItem('hof_in')&&document.documentElement.classList.add('in')}catch(e){}</script>
 <link rel="stylesheet" href="perf.css">
+<link rel="stylesheet" href="table.css">
 </head>
 <body class="gate">
 <div id="gate" role="dialog" aria-label="ประตูหอเกียรติยศ"><div class="cam"><div class="gwall"></div><i class="sconce a"></i><i class="sconce b"></i><div class="gsign">HALL OF FAME<small>BBS888</small></div>
@@ -264,7 +265,7 @@ function openView(id){
   vw.showModal();
 }
 async function init(){
-  try{CARDS=(await api('list')).rows; draw();
+  try{const R=(await api('list')).rows;window.__R=R;CARDS=R.filter(c=>c.kind!=='tbl');draw();window.TBL&&TBL.load(R);
     if(PW)try{await api('ping');setAdmin(true)}catch(e){PW='';sessionStorage.removeItem('pw')}
   }catch(e){$('list').innerHTML=`<div class="empty">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`}
 }
@@ -347,4 +348,5 @@ function enter(fast){
 init();
 </script>
 <script src="perf.js"></script>
+<script src="table.js"></script>
 </body></html>
