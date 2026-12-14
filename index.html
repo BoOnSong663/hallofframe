@@ -195,7 +195,9 @@ body.gate .hall{opacity:0;transform:scale(1.07)}.in .hall{opacity:1!important;tr
 .s b{position:absolute;left:62%;top:-52%;width:16%;height:24%;border-radius:3px;background:#dff4ff;box-shadow:0 0 14px 4px rgba(150,210,255,.7);animation:phn 3.2s ease-in-out infinite;z-index:2}
 @keyframes phn{50%{opacity:.6}}
 .seats::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 50% 0,rgba(255,190,100,.2),transparent);mix-blend-mode:screen}
-</style><script>try{sessionStorage.getItem('hof_in')&&document.documentElement.classList.add('in')}catch(e){}</script></head>
+</style><script>try{sessionStorage.getItem('hof_in')&&document.documentElement.classList.add('in')}catch(e){}</script>
+<link rel="stylesheet" href="perf.css">
+</head>
 <body class="gate">
 <div id="gate" role="dialog" aria-label="ประตูหอเกียรติยศ"><div class="cam"><div class="gwall"></div><i class="sconce a"></i><i class="sconce b"></i><div class="gsign">HALL OF FAME<small>BBS888</small></div>
 <div class="frame" tabindex="0" role="button" aria-label="เปิดประตู" onclick="enter()" onkeydown="if(event.key==='Enter'||event.key===' ')enter()"><div class="dw"><div class="room"><div class="pd"><b></b><b></b><b></b></div></div><div class="leaf l"><span class="kn"></span></div><div class="leaf r"><span class="kn"></span></div></div></div>
@@ -272,36 +274,9 @@ async function login(){
   const p=prompt('รหัสผ่านแอดมิน'); if(!p)return; PW=p;
   try{await api('ping');sessionStorage.setItem('pw',p);setAdmin(true)}catch(e){PW='';alert(e.message)}
 }
-// ---- เอียงการ์ด + แสงโฮโลแกรม + สปอตไลต์ ----
-document.addEventListener('pointermove',e=>{
-  const s=document.documentElement.style;s.setProperty('--cx',e.clientX+'px');s.setProperty('--cy',e.clientY+'px');
-  const t=e.target.closest&&e.target.closest('.tl'); if(!t)return;
-  const f=t.querySelector('.fut'), r=t.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-  f.style.setProperty('--rx',((.5-y)*18).toFixed(1)+'deg');f.style.setProperty('--ry',((x-.5)*18).toFixed(1)+'deg');
-  f.style.setProperty('--mx',(x*100).toFixed(0)+'%');f.style.setProperty('--my',(y*100).toFixed(0)+'%');
-});
-document.addEventListener('pointerleave',e=>{
-  if(e.target.classList&&e.target.classList.contains('tl')){const f=e.target.querySelector('.fut');if(f){f.style.setProperty('--rx','0deg');f.style.setProperty('--ry','0deg')}}
-},true);
-// ---- ประกายไฟพื้นหลัง + ผงทอง/คอนเฟตติบนเวที ----
-(function(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  function mkLoop(c,n,fall,cone){
-    const x=c.getContext('2d'); let w=0,h=0,P=[];
-    const mk=i=>{const cf=cone&&Math.random()<.28,px=cf?Math.random()*w:cone?w*(.5+(Math.random()-.5)*(.2+.5*Math.random()*(i?1:.4))):Math.random()*w;return{cf,x:px,y:i?Math.random()*h:(fall?-5:h+10),r:Math.random()*1.5+.4,v:(Math.random()*.5+.2)*(fall?1:-1)*(cf?1.8:1),d:Math.random()*7,a:Math.random()*.7+.25,hue:[45,0,200,50,330][Math.random()*5|0]}};
-    return function(){
-      if(c.width!==c.clientWidth||c.height!==c.clientHeight){w=c.width=c.clientWidth;h=c.height=c.clientHeight;P=Array.from({length:Math.min(n,Math.round(w/(cone?6:16)))},()=>mk(1))}
-      if(!w||!h)return; x.clearRect(0,0,w,h);
-      for(const p of P){
-        p.y+=p.v;p.d+=.04;p.x+=Math.sin(p.d)*.25; if(p.y<-10||p.y>h+10)Object.assign(p,mk(0));
-        if(p.cf){x.save();x.translate(p.x,p.y);x.rotate(p.d*2);x.scale(1,Math.cos(p.d*3));x.shadowBlur=0;x.fillStyle=`hsl(${p.hue},90%,60%)`;x.fillRect(-3,-2,6,4);x.restore();continue}
-        const tw=.5+.5*Math.sin(p.d*3);x.beginPath();x.fillStyle=`rgba(255,${cone?215:200},${cone?120:90},${p.a*(cone?tw:1)*.9})`;x.shadowBlur=8;x.shadowColor='#ffcf5a';x.arc(p.x,p.y,p.r,0,7);x.fill();
-      }
-    }
-  }
-  const a=mkLoop($('em'),60,false,false), b=mkLoop($('gd'),200,true,true);
-  (function loop(){a();if(!$('stage').hidden)b();requestAnimationFrame(loop)})();
-})();
+
+
+
 // ---- ฟอร์ม ----
 function curC(){return {name:$('f_name').value.trim(),nick:$('f_nick').value.trim(),season:$('f_season').value.trim(),score:$('f_score').value===''?'':Math.max(0,Math.min(99999,Math.round(+$('f_score').value))),spNote:$('f_note').value.trim(),photo}}
 function refresh(){$('im').innerHTML=photo?`<img src="${esc(photo)}" alt="">`:'ไม่มีรูป';$('pvc').innerHTML=card(curC(),'gold')}
