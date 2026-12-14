@@ -1,0 +1,60 @@
+/* BBS888 Hall of Fame - perf.css
+   เก็บเอฟเฟกต์เดิมทั้งหมด แต่ย้ายงานไปให้ GPU (transform/opacity) แทน repaint */
+
+/* 1. ฟิล์มเกรน: เลิก blend ทั้งจอ + ขยับด้วย transform */
+.grain{inset:-5%;mix-blend-mode:normal;opacity:.035;animation:gr2 .6s steps(4) infinite}
+@keyframes gr2{25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,-1%)}}
+
+/* 2. กระจกฝ้า: ลดความแรง */
+.top{backdrop-filter:blur(6px);background:rgba(10,7,4,.9)}
+dialog::backdrop{backdrop-filter:none;background:rgba(4,3,2,.9)}
+
+/* 3. เงาสะท้อน: ใช้แสงหลอกบนพื้นแทน box-reflect */
+.slot,.deck .grid>div{-webkit-box-reflect:none!important}
+.pl{box-shadow:0 10px 18px rgba(0,0,0,.6),0 0 24px rgba(232,194,106,.3),0 22px 28px -8px rgba(255,214,120,.25)}
+
+/* 4. drop-shadow -> เงาบน pseudo-element นิ่ง (blur ครั้งเดียว ถูก cache) */
+.fut,.fut.r{filter:none}
+.fut::before{content:'';position:absolute;inset:3% 4% -2%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.65),transparent 70%);filter:blur(10px)}
+.fut.r::before{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--bd1) 55%,transparent),transparent 70%)}
+.slot.p1 .fut::before{background:radial-gradient(ellipse at 50% 60%,rgba(255,214,110,.6),transparent 70%)}
+
+/* 5. Shimmer บนการ์ด: เลื่อนด้วย transform (GPU) แทน background-position */
+.fi::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);
+  background-size:100% 100%;transform:translateX(-120%);animation:shn2 5s linear infinite}
+@keyframes shn2{to{transform:translateX(120%)}}
+
+/* 6. ไฟบนแท่น: กะพริบด้วย opacity แทนเลื่อน background */
+.ped{background:linear-gradient(90deg,var(--k1),var(--k2) 22%,var(--k3) 48%,var(--k2) 74%,var(--k1));animation:none}
+.slot.rv .ped{animation:rise .9s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+.ped u::before{content:'';position:absolute;left:5.4%;right:5.4%;bottom:calc(100% + 46%);height:10px;pointer-events:none;
+  background:radial-gradient(circle,#fffbe0 0 1.6px,transparent 2.4px) 0 50%/18px 10px repeat-x;
+  animation:bl 1.2s ease-in-out infinite alternate}
+@keyframes bl{from{opacity:1}to{opacity:.35}}
+
+/* 7. ม่าน: ไม่ต้อง animate (ขยับน้อยมาก) */
+.curtain{animation:none}
+
+/* 8. ไฟผนัง: ไม่ใช้ blend mode */
+.sconce::after{mix-blend-mode:normal}
+
+/* 9. spotlight เมาส์: วงกลมคงที่ ขยับด้วย transform */
+.spot{inset:auto;left:0;top:0;width:520px;height:520px;transform:translate(-9999px,0);
+  background:radial-gradient(circle,rgba(232,194,106,.08),transparent 60%);will-change:transform}
+
+/* 10. บอกเบราว์เซอร์ว่าอะไรขยับ + กัน repaint ลามไปส่วนอื่น */
+.crown,.rays,.sconce::after{will-change:transform}
+.stage,.deck{contain:paint}
+
+/* ที่นั่งผู้ชม: หยุดเมื่อเลื่อนไปไม่เห็น */
+.seats.off *{animation-play-state:paused!important}
+
+/* มือถือ/จอสัมผัส */
+@media(hover:none){.spot{display:none}.fut{transition:none}.rays{width:1000px;height:1000px}}
+
+/* โหมดประหยัด: เปิดอัตโนมัติเฉพาะเครื่องที่ fps ต่ำ (perf.js) */
+.lite .grain,.lite .rays,.lite .sconce::after,.lite .beam.l,.lite .beam.r,.lite .fi::before{display:none}
+.lite .seats *{animation:none!important}
+.lite .fi::after{animation:none;opacity:0}
+.lite .tl:hover .fi::after{animation:shn2 2s linear infinite;opacity:1}
